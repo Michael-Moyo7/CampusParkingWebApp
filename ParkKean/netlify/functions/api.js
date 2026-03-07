@@ -5,6 +5,13 @@ import crypto from "crypto";
 
 const app = express();
 app.use(express.json());
+app.use((req, _res, next) => {
+  // Netlify forwards /api/* to this function as /:splat; normalize back to /api/*
+  if (!req.url.startsWith("/api/")) {
+    req.url = `/api${req.url.startsWith("/") ? req.url : `/${req.url}`}`;
+  }
+  next();
+});
 const pool = new Pool({
   connectionString: process.env.SUPABASE_DB_URL,
   ssl: { rejectUnauthorized: false },
